@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
 configuration:
-  pageTitle: 개념 블로그
+  pageTitle: Jinu.dev
   pageTitleSuffix: ""
   enableSPA: true
   enablePopovers: false
