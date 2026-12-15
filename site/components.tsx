@@ -176,28 +176,6 @@ export const ReadingProgress: QuartzComponent = ({ fileData }: QuartzComponentPr
   )
 }
 ReadingProgress.afterDOMLoaded = `
-// 연결 그래프를 한 단계 확대해서 점 이름이 보이게 한다 (2026-12-15 진우님).
-// 그래프 부품은 사용자가 확대해야 이름을 보여 주므로, 캔버스가 새로 그려질 때마다 휠 확대를 한 번 보낸다.
-// 바탕 바꾸기 (themechange) 때도 그래프가 다시 그려지므로 MutationObserver 로 새 캔버스를 기다린다.
-document.addEventListener("nav", () => {
-  const box = document.querySelector(".bf-right .graph-container")
-  if (!box) return
-  const zoomed = new WeakSet()
-  const zoomIn = () => {
-    const c = box.querySelector("canvas")
-    if (!c || zoomed.has(c)) return
-    zoomed.add(c)
-    // 그래프가 캔버스에 확대 동작을 붙인 뒤에 보내도록 조금 기다린다
-    setTimeout(() => {
-      const r = c.getBoundingClientRect()
-      c.dispatchEvent(new WheelEvent("wheel", { deltaY: -250, deltaMode: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true }))
-    }, 250)
-  }
-  const mo = new MutationObserver(zoomIn)
-  mo.observe(box, { childList: true, subtree: true })
-  zoomIn()
-  window.addCleanup(() => mo.disconnect())
-})
 document.addEventListener("nav", () => {
   const fill = document.querySelector(".bf-progress-fill")
   const pct = document.querySelector(".bf-progress-pct")

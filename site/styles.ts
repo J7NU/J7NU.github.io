@@ -88,8 +88,23 @@ export const frameCss = `
 .bf-readtime { margin-top: 10px; letter-spacing: .04em; }
 
 /* 연결 그래프 칸 */
-.bf-right .graph > h3 { font-size: 0; margin: 0 0 8px; }
-.bf-right .graph > h3::after { content: "GRAPH · 연결된 개념"; font-family: var(--codeFont); font-size: 12px; letter-spacing: .06em; color: var(--gray); }
+/* 글 옆 선수 지도 (prereq.tsx). 지금 글 = 강조색, 먼저 볼 글 = 파랑, 다음에 볼 글 = 분홍, 나머지 = 흐리게 */
+.bf-map { --bf-pre: #0284c7; --bf-next: #be185d; --bf-dim: #c9c4b8; }
+:root[saved-theme="dark"] .bf-map { --bf-pre: #38bdf8; --bf-next: #f472b6; --bf-dim: #4a4945; }
+.bf-map-label { font-family: var(--codeFont); font-size: 12px; letter-spacing: .06em; color: var(--gray); margin: 0 0 8px; }
+.bf-map-svg { display: block; width: 100%; height: auto; max-height: 70vh; border: 1px solid var(--lightgray); background: var(--light); }
+.bf-map-edge { stroke-width: 1.4; }
+.bf-map-edge.pre { stroke: var(--bf-pre); stroke-width: 2; }
+.bf-map-edge.next { stroke: var(--bf-next); stroke-width: 2; }
+.bf-map-edge.dim { stroke: var(--bf-dim); }
+.bf-map-head.pre { fill: var(--bf-pre); } .bf-map-head.next { fill: var(--bf-next); } .bf-map-head.dim { fill: var(--bf-dim); }
+.bf-map-node { cursor: pointer; text-decoration: none; }
+.bf-map-node circle { fill: var(--bf-dim); }
+.bf-map-node text { font-family: var(--bodyFont); font-size: 12px; fill: var(--gray); opacity: .7; paint-order: stroke; stroke: var(--light); stroke-width: 3px; }
+.bf-map-node.cur circle { fill: var(--secondary); } .bf-map-node.cur text { fill: var(--dark); font-weight: 700; opacity: 1; }
+.bf-map-node.pre circle { fill: var(--bf-pre); } .bf-map-node.pre text { fill: var(--bf-pre); font-weight: 700; opacity: 1; }
+.bf-map-node.next circle { fill: var(--bf-next); } .bf-map-node.next text { fill: var(--bf-next); font-weight: 700; opacity: 1; }
+.bf-map-node:hover text { opacity: 1; text-decoration: underline; }
 
 /* ── 첫 화면 ── */
 .bf-home { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); column-gap: var(--bf-gap); padding: 40px var(--bf-pad) 80px; align-items: start; }

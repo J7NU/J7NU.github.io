@@ -22,6 +22,15 @@ config.plugins.transformers.push({
   htmlPlugins: () => [
     () => (tree: unknown, file: { data: Record<string, unknown> }) => {
       file.data.bfDefs = extractDefinitions(tree as never)
+      // 전체 그래프의 분야 점 (2026-12-15 진우님 (나)): 글 머리 `분야:` 를 태그로도 넣는다. 태그를 따로 적지 않는다.
+      const fm = (file.data.frontmatter ?? {}) as Record<string, unknown>
+      const v = fm["분야"]
+      const fields = (Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : []).map((x) => String(x).trim()).filter(Boolean)
+      if (fields.length) {
+        const tags = Array.isArray(fm.tags) ? (fm.tags as unknown[]).map(String) : []
+        fm.tags = [...new Set([...tags, ...fields])]
+        file.data.frontmatter = fm as never
+      }
     },
   ],
 })
@@ -31,6 +40,7 @@ export default config
 const base = await loadQuartzLayout()
 const d = base.defaults
 const c = base.byPageType.content ?? {}
+const t = base.byPageType.tag ?? {}
 export const layout = await loadQuartzLayout({
   byPageType: {
     content: {
@@ -38,6 +48,13 @@ export const layout = await loadQuartzLayout({
       beforeBody: [PostHeader, ...(c.beforeBody ?? d.beforeBody ?? [])],
       left: [...(c.left ?? d.left ?? []), ReadingProgress],
       afterBody: [...(c.afterBody ?? d.afterBody ?? []), DefinitionData, DefinitionPopover, HomeList],
+    },
+    // 분야 페이지 (tags/딥러닝): 전체 그래프의 분야 점을 누르면 온다. 같은 메뉴 · 제목 틀을 쓴다.
+    tag: {
+      header: [SiteNav, ...(t.header ?? d.header ?? [])],
+      beforeBody: [PostHeader],
+      // [G] 전체 그래프 창을 쓰려면 그래프 부품이 있어야 한다 (화면에는 숨김)
+      right: c.right ?? d.right ?? [],
     },
   },
 })
