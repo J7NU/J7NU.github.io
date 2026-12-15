@@ -8,15 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA
-출처:
-- TA: TA 기말 요약.md ③ W9 (PageRank, TextRank) · ④ 공식 · ⑤ Sheet 9-D
-- TA: 강의자료 [Week 09] p.28-34
-- TA: TA 치트 시트.md 앞면 ②
-%%
-
 ## PageRank (중요한 쪽이 링크한 쪽이 중요)
 
 ## 감쇠 인자 (damping factor, d = 0.85)

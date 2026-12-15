@@ -117,7 +117,7 @@ export default (() => {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var h=document.documentElement;h.classList.add('bf-wait');var done=false;function show(){if(done)return;done=true;h.classList.remove('bf-wait');h.classList.add('bf-show')}setTimeout(show,3000);function wait(){requestAnimationFrame(function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(show,show)})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wait);else wait()})()",
+              "(function(){var h=document.documentElement,F=document.fonts,CAP=1500,tok=0;h.classList.add('bf-wait');function text(){return((document.body&&document.body.innerText)||'').slice(0,20000)}function need(){if(!F||!F.load)return Promise.resolve();var t=text();return Promise.all([F.load('700 1em Paperlogy'),F.load('1em \"Pretendard Variable\"',t),F.load('1em \"D2 coding\"')]).then(function(){return F.ready})}function ready(){try{return F.check('700 1em Paperlogy')&&F.check('1em \"Pretendard Variable\"',text())}catch(e){return true}}function reveal(my){if(my!==tok)return;h.classList.remove('bf-wait');h.classList.add('bf-show')}function run(){var my=++tok;setTimeout(function(){reveal(my)},CAP);need().then(function(){reveal(my)},function(){reveal(my)})}setTimeout(function(){if(tok===0){tok=1;reveal(1)}},CAP);document.addEventListener('nav',function(){if(tok===0){run();return}if(ready())return;h.classList.remove('bf-show');h.classList.add('bf-wait');run()})})()",
           }}
         />
         {/* 개념 블로그: 제목 · 꼬리표 글꼴을 CSS 를 읽기 전부터 받기 시작해 글꼴이 바뀌며 흔들리는 시간을 줄인다 (2026-12-15) */}

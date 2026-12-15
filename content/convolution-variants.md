@@ -8,15 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: DL
-출처:
-- DL: 4강_CNN기초.pdf p.15, 51, 53
-- DL: 5강_CNN심화와응용.pdf p.8, 19, 46
-- DL: 10강_생성모델기초.pdf p.45
-%%
-
 ## 1×1 합성곱: 공간은 그대로 두고 채널만 섞는 값싼 채널 믹서 (병목 구조)
 
 ## 깊이별 분리 합성곱 (Depthwise Separable, MobileNet)

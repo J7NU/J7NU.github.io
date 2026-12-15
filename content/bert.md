@@ -8,17 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA · DL
-출처:
-- TA: TA 기말 요약.md ③ W12 (BERT, MLM, NSP, 활용, 변형, 크기) · ⑤ Sheet 12
-- TA: 강의자료 [Week 12] p.9-23
-- TA: TA 치트 시트.md 뒷면 ③
-- DL: 기말/DL 기말 요약.md §9강 BERT
-- DL: DL/NOTE/DL 기말 정리.md §10
-%%
-
 ## 양방향 인코더 (인코더만 쌓은 구조)
 
 ## 마스크드 언어 모델 (MLM, 15% 를 80 · 10 · 10 으로)

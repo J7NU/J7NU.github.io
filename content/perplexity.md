@@ -8,15 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA
-출처:
-- TA: 강의자료 [Week 04] p.27-32
-- TA: TA 기말 요약.md ③ W10 (손실 = −log p, 로그 밑) · ④ 헷갈리는 짝 (perplexity ↔ ROUGE)
-- TA: TA_Summary_Weeks_2-13 p.5
-%%
-
 ## 교차 엔트로피 (Cross-Entropy)
 
 ## 퍼플렉서티 (Perplexity)

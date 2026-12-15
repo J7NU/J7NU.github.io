@@ -8,15 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: DL
-출처:
-- DL: 4강_CNN기초.pdf p.4-55 (제목만 확인)
-- DL: DL/NOTE/DL 기말 정리.md §28 ViT vs CNN 지역성 · 평행이동 불변성
-- DL (추가 절): 4강_CNN기초.pdf p.5-8, 12-14
-%%
-
 ## 지역 연결과 파라미터 공유
 
 ## 필터와 특징 맵

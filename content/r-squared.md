@@ -8,18 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: FA·DOE
-출처:
-- FA·DOE: FA 기말 요약.md §1-4 (변동 분해 · 결정계수)
-- FA·DOE: FA 기말 요약.md §6
-- FA·DOE: FA 기말 정리.md 8절
-- FA·DOE: FA 기말 최종 정리본.md 2-5
-- FA·DOE: DOE 기말 정리.md 2절 (R-제곱 계산 예)
-- FA·DOE: _공통 분산분석·회귀 FA·DOE 공통.md 짝 1
-%%
-
 ## 변동의 분해: SST = SSR + SSE
 
 ## 결정계수 R² = SSR / SST

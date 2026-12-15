@@ -8,15 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: FA·DOE
-출처:
-- FA·DOE: FA 기말 요약.md §1-4 (설명력 vs 예측력) · §1-5 (변수선택) · §6-1
-- FA·DOE: FA 기말 정리.md 14절 · 17절 · 25절
-- FA·DOE: FA 기말 최종 정리본.md 2-6 · 2-12
-%%
-
 ## 설명력과 예측력 (추정에 쓴 데이터 vs 쓰지 않은 데이터)
 
 ## train 으로 적합하고 test 로 예측력 확인하기

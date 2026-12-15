@@ -8,19 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: OPT · DL
-출처:
-- OPT: OPT 기말 정리.md §1
-- OPT: OPT.md (표 · 에이전트 · 환경 · 보상 · 행동 · 관측)
-- OPT: OPT 기말 요약.md ③ 11주차
-- DL: 기말/DL 기말 요약.md §11강 강화학습
-- DL: DL/NOTE/DL 기말 최종 정리본.md §2-18
-- DL: DL/NOTE/DL 기말 정리.md §18-19
-- DL (추가 절): 11강_강화학습.pdf p.9, 52-54
-%%
-
 ## 에이전트와 환경
 
 ## 보상과 누적 보상

@@ -8,16 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: DL
-출처:
-- DL: 기말/DL 기말 요약.md §13강 월드 모델 · Dreamer
-- DL: DL/NOTE/DL 기말 최종 정리본.md §2-8, 2-13, 2-14
-- DL: DL/NOTE/DL 기말 정리.md §32
-- DL (추가 절): 13강_언어비전모델과월드모델.pdf p.35, 37, 40
-%%
-
 ## 월드 모델과 전이 함수
 
 ## 모델 프리와 모델 기반

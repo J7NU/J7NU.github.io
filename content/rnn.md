@@ -8,19 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA · DL
-출처:
-- TA: TA 기말 요약.md ③ W10 · ④ 공식 · ⑤ Sheet 10
-- TA: 강의자료 Week_10_-_TA_-_Deep_Learning_in_TA.pdf p.4-31
-- TA: TA_Summary_Weeks_2-13 p.10
-- DL: 6강_순환신경망1.pdf p.4-41 (제목만)
-- DL: 기말/DL 기말 요약.md §7강 장기의존성 · 양방향 · 다층
-- DL: DL/NOTE/DL 기말 정리.md §1, §4
-- DL (추가 절): 6강_순환신경망1.pdf p.57-60
-%%
-
 ## 왜 RNN 인가 (가변 길이와 순서)
 
 ## 은닉 상태 갱신식과 가중치 공유

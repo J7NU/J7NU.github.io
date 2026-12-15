@@ -8,13 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: DL
-출처:
-- DL: 4강_CNN기초.pdf p.37-42, 45-52
-%%
-
 ## 특징 추출부와 분류부 (Conv-ReLU-Pool 블록을 쌓고 Flatten → FC 로 끝낸다)
 
 ## 다채널 합성곱 (입력 채널 = 커널 깊이, 출력 채널 = 커널 개수, 가중치 텐서 모양)

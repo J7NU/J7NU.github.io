@@ -8,14 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA
-출처:
-- TA: 강의자료 [Week 06] p.32-52, p.54
-- TA: TA_Summary_Weeks_2-13 p.7
-%%
-
 ## PLSA (확률적 LSA)
 
 ## EM 알고리즘 (E 단계 · M 단계)

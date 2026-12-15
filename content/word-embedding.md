@@ -8,18 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA · DL
-출처:
-- TA: 강의자료 [Week 03] p.20-22, p.28-31
-- TA: TA_Summary_Weeks_2-13 p.4
-- TA: TA 기말 요약.md ③ W12 (Word2Vec → ELMo)
-- DL: 기말/DL 기말 요약.md §7강 워드 임베딩
-- DL: DL/NOTE/DL 기말 정리.md §5
-- DL: 6강_순환신경망1.pdf p.43-54 (제목만)
-%%
-
 ## 원-핫 인코딩의 한계 (희소 표현과 밀집 표현)
 
 ## 동시 출현 행렬 (Co-occurrence)

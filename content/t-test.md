@@ -8,18 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: FA·DOE
-출처:
-- FA·DOE: FA 기말 요약.md §1-1 (두 집단 평균 차이 순서 · 결과 문장 쓰기)
-- FA·DOE: FA 기말 정리.md 2절
-- FA·DOE: FA 기말 최종 정리본.md 2-13
-- FA·DOE: DOE 교재 p.129 (1-표본 Z · 1-표본 t · 2-표본 t · 쌍체 t)
-- FA·DOE: DOE 교재 pp.132-133 (평균 검 · 추정 예제)
-- FA·DOE: _공통 분산분석·회귀 FA·DOE 공통.md 짝 3
-%%
-
 ## 1표본 Z 검정과 t 검정
 
 ## 2표본 t 검정 (등분산 가정과 Welch)

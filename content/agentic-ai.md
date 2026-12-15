@@ -8,18 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA · DL
-출처:
-- TA: TA/강의자료/[Week 13]_-_TA_-_Transfer_Learning_for_TA_-_revised.pdf p.46 (정의 · 루프 · 전이 학습과의 연결) · p.47 (비용 · 신뢰도 손계산) · p.48 요약 6번
-- TA: TA/강의자료/Week_13_-_Transfer_Learning_-_Handout.pdf p.1 (큰 그림 표 마지막 줄) · p.6 (6절 Agentic AI) · p.7 연습 6 · p.8 답 6
-- TA: TA/NOTE/Final Exam.md 11절 (에이전틱 AI 정의 · 범위 밖 표시)
-- TA: _전사/TA/TA-13주차-1.md 02:10:09 ('I will not discuss this one. If you want, you can just look at the PowerPoint')
-- DL: 9강_트랜스포머2.pdf p.42-44
-- DL: 13강_언어비전모델과월드모델.pdf p.37
-%%
-
 ## 에이전트란 무엇인가 (LLM + 역할 + 도구 + 기억 + 반복)
 
 ## 생각 · 행동 · 관찰 · 기억 루프 (Think · Act · Observe · Remember)

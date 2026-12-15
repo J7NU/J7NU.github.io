@@ -8,18 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA · DL
-출처:
-- TA: TA 기말 요약.md ③ W10 (LSTM, GRU) · ⑤ Sheet 10
-- TA: 강의자료 Week_10 p.32-37
-- TA: TA 치트 시트.md 뒷면 ①
-- DL: 기말/DL 기말 요약.md §7강 순환신경망2
-- DL: DL/NOTE/DL 기말 최종 정리본.md §2-2~2-5
-- DL: DL/NOTE/DL 기말 정리.md §2-3
-%%
-
 ## 게이트의 아이디어 (0~1 로 얼마나 남길지)
 
 ## 셀 상태와 은닉 상태

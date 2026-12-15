@@ -8,14 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: DL
-출처:
-- DL: DL/NOTE/DL 기말 정리.md §1 교수님 말, §5 NLP 응용 출력층
-- DL: 2강 슬라이드 p.43-47 (제목만)
-%%
-
 ## 로짓과 확률
 
 ## 소프트맥스 식

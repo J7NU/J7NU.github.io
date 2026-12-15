@@ -8,18 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: OPT
-출처:
-- OPT: OPT 기말 정리.md §18
-- OPT: OPT 기말 정리.md §20
-- OPT: OPT 기말 정리.md §24
-- OPT: OPT 기말 최종 정리본.md §2-1 · §2-2
-- OPT: OPT.md (비교표)
-- OPT: OPT 기말 요약.md ④ 4-2 · ⑥ 정답 1 · 10
-%%
-
 ## 정보를 다 아는 문제와 모르는 문제
 
 ## 답의 모양: 해 하나와 정책

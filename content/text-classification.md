@@ -8,15 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA · DL
-출처:
-- TA: 강의자료 [Week 05] Text Classification p.13-21, p.31
-- TA: TA_Summary_Weeks_2-13 p.6
-- DL (추가 절): 7강_순환신경망2.pdf p.54, 57-63
-%%
-
 ## 분류란 (P(Y|X))
 
 ## 분류 작업의 종류 (이진 · 다중 클래스 · 다중 라벨)

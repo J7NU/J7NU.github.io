@@ -8,15 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA
-출처:
-- TA: 강의자료 [Week 07] Sentiment Analysis p.4-38
-- TA: TA_Summary_Weeks_2-13 p.8
-- TA: TA 기말 요약.md ⓪ (7주차는 기말 범위 밖, 연습지 Sheet A)
-%%
-
 ## 감성 분석이란 (태도의 구조)
 
 ## 정서 이론 (Scherer · Ekman · Plutchik · 공간 모형)

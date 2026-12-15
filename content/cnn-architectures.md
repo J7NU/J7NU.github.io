@@ -8,15 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: DL
-출처:
-- DL: 5강_CNN심화와응용.pdf p.4-12, 20
-- DL: 4강_CNN기초.pdf p.16, 41, 43, 50
-- DL: 1강_딥러닝개관과개발환경.pdf p.19-20
-%%
-
 ## ImageNet(ILSVRC) 과 아키텍처의 진화 (깊어질수록 오류율이 줄었다)
 
 ## LeNet-5 (1998): Conv → Pool → FC 의 기본 골격

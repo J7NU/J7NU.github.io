@@ -8,14 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA
-출처:
-- TA: 강의자료 [Week 06] Topic Modeling p.4-18, p.53-55
-- TA: TA_Summary_Weeks_2-13 p.7
-%%
-
 ## 토픽 모델링이란
 
 ## 토픽 모델의 두 가지 출력 (P(w|z) · P(z|d))

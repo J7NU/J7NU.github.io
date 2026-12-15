@@ -8,14 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: DL
-출처:
-- DL: 12강_확산모델.pdf p.34-40, 42-46
-- DL: DL/NOTE/DL 기말 정리.md §27
-%%
-
 ## 조건부 생성과 텍스트 조건화 (CLIP · T5 인코더 → U-Net 의 cross-attention)
 
 ## 가이던스: classifier guidance 와 classifier-free guidance (CFG), guidance scale 과 negative prompt

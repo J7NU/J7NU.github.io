@@ -8,16 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: DL
-출처:
-- DL: 기말/DL 기말 요약.md §13강 CLIP · VLM
-- DL: DL/NOTE/DL 기말 최종 정리본.md §2-12
-- DL: DL/NOTE/DL 기말 정리.md §30-31
-- DL (추가 절): 13강_언어비전모델과월드모델.pdf p.15, 17, 22-23
-%%
-
 ## 모달리티와 멀티모달
 
 ## CLIP

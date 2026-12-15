@@ -8,17 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA · DL
-출처:
-- TA: TA 기말 요약.md ③ W11 (Seq2Seq, 병목)
-- TA: 강의자료 [Week 11] Basic Transformer p.5-10
-- TA: TA 기말 최종 정리본.md 2-9
-- DL: 기말/DL 기말 요약.md §7강 Seq2Seq · 병목
-- DL: DL/NOTE/DL 기말 정리.md §4
-%%
-
 ## 인코더와 디코더
 
 ## 컨텍스트 벡터와 정보 병목

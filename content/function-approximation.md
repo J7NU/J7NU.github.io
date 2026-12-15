@@ -8,14 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: OPT
-출처:
-- OPT: OPT 기말 정리.md §14
-- OPT: OPT 기말 요약.md ③ 13주차 · ⑥ 정답 7
-%%
-
 ## 표 방식의 한계
 
 ## 함수 근사: 파라미터 w 로 Q 를 근사

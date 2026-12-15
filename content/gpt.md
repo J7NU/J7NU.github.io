@@ -8,19 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: TA · DL
-출처:
-- TA: TA 기말 요약.md ③ W12 (GPT, BPE, 크기, 세 갈래)
-- TA: 강의자료 [Week 12] p.24-41
-- TA: TA_Summary_Weeks_2-13 p.11
-- DL: 기말/DL 기말 요약.md §9강 GPT · 다음 토큰 확률 · 디코딩 · LLM
-- DL: DL/NOTE/DL 기말 정리.md §10-12
-- DL: DL/NOTE/DL 기말 최종 정리본.md §2-10, 2-11
-- DL (추가 절): 9강_트랜스포머2.pdf p.35-38, 49-51
-%%
-
 ## 디코더 전용 구조
 
 ## 마스크드 셀프 어텐션 (미래 가리기)

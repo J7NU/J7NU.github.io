@@ -8,18 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: OPT
-출처:
-- OPT: OPT 기말 정리.md §20
-- OPT: OPT 기말 정리.md §21
-- OPT: OPT 기말 정리.md §22
-- OPT: OPT 기말 정리.md §23
-- OPT: OPT 기말 최종 정리본.md §2-13 · §2-14
-- OPT: OPT 기말 요약.md ③ 녹화 강의 · ⑥ 정답 9
-%%
-
 ## 조합최적화와 TSP
 
 ## 조합최적화의 MDP 정식화

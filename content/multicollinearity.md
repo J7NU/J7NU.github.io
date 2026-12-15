@@ -8,17 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: FA·DOE
-출처:
-- FA·DOE: FA 기말 요약.md §1-5 (다중공선성 · VIF · 해결)
-- FA·DOE: FA 기말 정리.md 24절 · 30절 (4)
-- FA·DOE: FA 기말 최종 정리본.md 2-11
-- FA·DOE: DOE 기말 요약.md ⑪ (직교성, 이 절은 연결 한 줄만)
-- FA·DOE: _공통 분산분석·회귀 FA·DOE 공통.md 짝 7
-%%
-
 ## 다중공선성이란 (설명변수끼리 상관이 매우 높다)
 
 ## 표준오차가 커지고 t 가 작아진다

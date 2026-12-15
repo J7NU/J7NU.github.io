@@ -8,18 +8,6 @@ created:
 draft: true
 ---
 
-%%
-뼈대만 만든 글. 내용을 다 채우면 draft: true 줄을 지우고 created 를 적는다.
-과목: FA·DOE
-출처:
-- FA·DOE: DOE 기말 요약.md ① ② ③
-- FA·DOE: DOE 기말 정리.md 1절 · 2절 · 3절
-- FA·DOE: DOE 교재 pp.139-152 (분산분석 개념 · 표)
-- FA·DOE: DOE 교재 pp.153-173 (미니탭 분산분석)
-- FA·DOE: _공통 분산분석·회귀 FA·DOE 공통.md 짝 1 · 짝 2 · 짝 3
-- FA·DOE: FA 기말 요약.md §2-3 (분산분석표)
-%%
-
 ## 분산분석의 목적과 가설
 
 ## 총변동의 분해: 군간변동 · 군내변동
