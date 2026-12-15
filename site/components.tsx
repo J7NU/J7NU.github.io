@@ -63,22 +63,35 @@ export const SiteNav: QuartzComponent = ({ fileData, cfg }: QuartzComponentProps
   return (
     <nav class="bf-nav-links">
       <a class="bf-brand" href={root} aria-label={cfg.pageTitle} dangerouslySetInnerHTML={{ __html: logoSvg() }} />
-      <a href={root} class={isHome(fileData) ? "cur" : ""}>
-        <span class="bf-key">[H]</span> 홈
+      <a href={root} data-bf-key="h" class={isHome(fileData) ? "cur" : ""}>
+        <span class="bf-key">[H]</span> Home
       </a>
-      <button type="button" data-bf-action="graph">
-        <span class="bf-key">[G]</span> 전체 그래프
+      <button type="button" data-bf-key="g" data-bf-action="graph">
+        <span class="bf-key">[G]</span> Graph
       </button>
-      <a href={resolveRelative(fileData.slug!, "about" as never)} class={fileData.slug === "about" ? "cur" : ""}>
-        <span class="bf-key">[A]</span> 소개
+      <a href={resolveRelative(fileData.slug!, "about" as never)} data-bf-key="a" class={fileData.slug === "about" ? "cur" : ""}>
+        <span class="bf-key">[A]</span> About
       </a>
-      <button type="button" data-bf-action="search">
-        <span class="bf-key">[S]</span> 검색
+      <button type="button" data-bf-key="s" data-bf-action="search">
+        <span class="bf-key">[S]</span> Search
       </button>
     </nav>
   )
 }
 SiteNav.afterDOMLoaded = `
+// 키보드 단축키: H · G · A · S 를 누르면 메뉴의 그 항목을 누른 것과 같다 (2026-12-15).
+// 글자를 치는 중 (검색 칸 등) 이거나 Ctrl · Cmd · Alt 와 함께 누르면 쓰지 않는다.
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+  const t = e.target
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
+  const key = (e.key || "").toLowerCase()
+  if (!["h", "g", "a", "s"].includes(key)) return
+  const el = document.querySelector('.bf-nav-links [data-bf-key="' + key + '"]')
+  if (!el) return
+  e.preventDefault()
+  el.click()
+})
 document.addEventListener("nav", () => {
   document.querySelectorAll("[data-bf-action]").forEach((el) => {
     const handler = (e) => {
@@ -105,7 +118,6 @@ export const PostHeader: QuartzComponent = ({ fileData }: QuartzComponentProps) 
   if (isHome(fileData)) return null
   const fm = (fileData.frontmatter ?? {}) as Record<string, unknown>
   const sub = typeof fm["부제"] === "string" ? (fm["부제"] as string) : ""
-  const d = dates(fileData)
   const f = fields(fileData).join(" · ")
   const concept = isConceptPage(fileData)
   return (
@@ -118,14 +130,6 @@ export const PostHeader: QuartzComponent = ({ fileData }: QuartzComponentProps) 
           <div>
             <dt>분야</dt>
             <dd>{f || "—"}</dd>
-          </div>
-          <div>
-            <dt>쓴 날</dt>
-            <dd>{d.created || "—"}</dd>
-          </div>
-          <div>
-            <dt>고친 날</dt>
-            <dd>{d.modified || "—"}</dd>
           </div>
         </dl>
       )}
@@ -335,6 +339,7 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
             </span>
             <span class="bf-feat-title">{featured.f.frontmatter?.title as string}</span>
             {sub(featured.f) && <span class="bf-feat-sub">{sub(featured.f)}</span>}
+            {featured.f.description && <span class="bf-feat-desc">{featured.f.description}</span>}
           </span>
           <span class="bf-feat-time">{readMinutes(featured.f)}분</span>
         </a>
