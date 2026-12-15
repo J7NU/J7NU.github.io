@@ -149,8 +149,9 @@ plugins:
     enabled: true
   - source: "@quartz-community/content-page"
     enabled: true
+  # 글은 분야 폴더에 두지만 주소는 permalink 로 평평하게 둔다. 폴더 목록 페이지는 쓰지 않는다 (2026-12-15).
   - source: "@quartz-community/folder-page"
-    enabled: true
+    enabled: false
   - source: "@quartz-community/tag-page"
     enabled: true
   - source: "@quartz-community/explorer"

@@ -7,7 +7,7 @@ import { resolveRelative } from "@quartz-community/utils"
 
 type FileData = QuartzComponentProps["fileData"]
 
-const SYSTEM_PAGES = new Set(["index", "about", "404"])
+const SYSTEM_PAGES = new Set(["index", "404"])
 function isPost(fd: FileData): boolean {
   const slug = String(fd.slug ?? "")
   if (SYSTEM_PAGES.has(slug) || slug.startsWith("tags/") || slug.endsWith("/index")) return false

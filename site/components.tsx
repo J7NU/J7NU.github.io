@@ -7,7 +7,7 @@ import { abbrFor, logoSvg, pixelIconSvg } from "./pixel"
 type FileData = QuartzComponentProps["fileData"]
 
 const isHome = (fd: FileData) => fd.slug === "index"
-const SYSTEM_PAGES = new Set(["index", "about", "404"])
+const SYSTEM_PAGES = new Set(["index", "404"])
 
 // 분야는 하나 또는 여럿 (`분야: [딥러닝, 자연어처리]`). 첫째가 대표 분야다 (2026-12-15 진우님 (나)).
 function fields(fd: FileData): string[] {
@@ -89,9 +89,6 @@ export const SiteNav: QuartzComponent = ({ fileData, cfg }: QuartzComponentProps
       <button type="button" data-bf-key="g" data-bf-action="graph">
         <span class="bf-key">[G]</span> Graph
       </button>
-      <a href={resolveRelative(fileData.slug!, "about" as never)} data-bf-key="a" class={fileData.slug === "about" ? "cur" : ""}>
-        <span class="bf-key">[A]</span> About
-      </a>
       <button type="button" data-bf-key="s" data-bf-action="search">
         <span class="bf-key">[S]</span> Search
       </button>

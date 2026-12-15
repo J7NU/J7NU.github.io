@@ -9,8 +9,6 @@ export const BlogFrame: PageFrame = {
   css: frameCss,
   render({ componentData, header, beforeBody, pageBody: Content, afterBody, left, right, footer }: PageFrameProps) {
     const home = componentData.fileData.slug === "index"
-    // 소개 페이지에는 글 옆 지도를 보이지 않는다 (2026-12-15 진우님).
-    const about = componentData.fileData.slug === "about"
     const render = (cs: PageFrameProps["header"]) => cs.map((C) => <C {...componentData} />)
     return (
       <>
@@ -34,7 +32,7 @@ export const BlogFrame: PageFrame = {
                 {render(afterBody)}
               </main>
               {/* 글 옆 = 선수 지도 (2026-12-15 진우님 (라)). Quartz 그래프 부품은 [G] 전체 그래프 창만 쓰도록 숨겨 둔다. */}
-              <aside class="right sidebar bf-right">{!about && <PrereqMap {...componentData} />}</aside>
+              <aside class="right sidebar bf-right"><PrereqMap {...componentData} /></aside>
               <aside class="bf-home-hidden">{render(right)}</aside>
             </div>
           </>
