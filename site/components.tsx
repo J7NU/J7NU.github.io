@@ -1,0 +1,318 @@
+// 개념 블로그 화면 부품 (docs/spec.md 4~6절)
+import type { QuartzComponent, QuartzComponentProps } from "../quartz/components/types"
+import { pathToRoot, resolveRelative } from "@quartz-community/utils"
+import { extractDefinitions } from "./definitions"
+
+type FileData = QuartzComponentProps["fileData"]
+
+const isHome = (fd: FileData) => fd.slug === "index"
+const SYSTEM_PAGES = new Set(["index", "about", "404"])
+
+function field(fd: FileData): string {
+  const fm = (fd.frontmatter ?? {}) as Record<string, unknown>
+  const v = fm["분야"]
+  return typeof v === "string" ? v : ""
+}
+
+function fmtDate(d: unknown): string {
+  if (!d) return ""
+  const date = d instanceof Date ? d : new Date(String(d))
+  if (isNaN(date.getTime())) return ""
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${y}-${m}-${day}`
+}
+
+function dates(fd: FileData): { created: string; modified: string } {
+  const ds = ((fd as Record<string, unknown>).dates ?? {}) as Record<string, unknown>
+  return { created: fmtDate(ds.created), modified: fmtDate(ds.modified) }
+}
+
+// 한국어 글 기준 대략 1분에 500자
+function readMinutes(fd: FileData): number {
+  const text = String((fd as Record<string, unknown>).text ?? "")
+  return Math.max(1, Math.round(text.replace(/\s+/g, "").length / 500))
+}
+
+function isConceptPage(fd: FileData): boolean {
+  const slug = String(fd.slug ?? "")
+  return !SYSTEM_PAGES.has(slug) && !slug.startsWith("tags/") && !slug.endsWith("/index")
+}
+
+// ─── 맨 위 메뉴 (4-1) ────────────────────────────────────────────
+export const SiteNav: QuartzComponent = ({ fileData, cfg }: QuartzComponentProps) => {
+  const root = pathToRoot(fileData.slug!)
+  return (
+    <nav class="bf-nav-links">
+      <a class="bf-brand" href={root}>
+        {cfg.pageTitle}
+      </a>
+      <a href={root} class={isHome(fileData) ? "cur" : ""}>
+        <span class="bf-key">[H]</span> 홈
+      </a>
+      <button type="button" data-bf-action="graph">
+        <span class="bf-key">[G]</span> 전체 그래프
+      </button>
+      <a href={resolveRelative(fileData.slug!, "about" as never)} class={fileData.slug === "about" ? "cur" : ""}>
+        <span class="bf-key">[A]</span> 소개
+      </a>
+      <button type="button" data-bf-action="search">
+        <span class="bf-key">[S]</span> 검색
+      </button>
+    </nav>
+  )
+}
+SiteNav.afterDOMLoaded = `
+document.addEventListener("nav", () => {
+  document.querySelectorAll("[data-bf-action]").forEach((el) => {
+    const handler = (e) => {
+      e.preventDefault()
+      // 검색 · 그래프 창은 바깥을 누르면 닫히므로, 이 클릭이 문서까지 올라가지 않게 막는다.
+      e.stopPropagation()
+      const action = el.getAttribute("data-bf-action")
+      if (action === "search") {
+        const btn = document.querySelector(".search-button")
+        if (btn) btn.click()
+      } else if (action === "graph") {
+        const icon = document.querySelector(".global-graph-icon")
+        if (icon) icon.click()
+      }
+    }
+    el.addEventListener("click", handler)
+    window.addCleanup(() => el.removeEventListener("click", handler))
+  })
+})
+`
+
+// ─── 글 머리 (4-3) ───────────────────────────────────────────────
+export const PostHeader: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
+  if (isHome(fileData)) return null
+  const fm = (fileData.frontmatter ?? {}) as Record<string, unknown>
+  const sub = typeof fm["부제"] === "string" ? (fm["부제"] as string) : ""
+  const d = dates(fileData)
+  const f = field(fileData)
+  const concept = isConceptPage(fileData)
+  return (
+    <div class="bf-post-head">
+      {concept && <div class="bf-icon" aria-hidden="true"></div>}
+      <h1 class="bf-title">{fm.title as string}</h1>
+      {sub && <p class="bf-sub">{sub}</p>}
+      {concept && (
+        <dl class="bf-meta">
+          <div>
+            <dt>분야</dt>
+            <dd>{f || "—"}</dd>
+          </div>
+          <div>
+            <dt>쓴 날</dt>
+            <dd>{d.created || "—"}</dd>
+          </div>
+          <div>
+            <dt>고친 날</dt>
+            <dd>{d.modified || "—"}</dd>
+          </div>
+        </dl>
+      )}
+    </div>
+  )
+}
+
+// ─── 읽은 만큼 막대 (6) ──────────────────────────────────────────
+export const ReadingProgress: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
+  if (!isConceptPage(fileData)) return null
+  return (
+    <div class="bf-progress">
+      <div class="bf-progress-row">
+        <span class="bf-progress-bar">
+          <span class="bf-progress-fill"></span>
+        </span>
+        <span class="bf-progress-pct">00%</span>
+      </div>
+      <div class="bf-readtime">{readMinutes(fileData)}분 읽기</div>
+    </div>
+  )
+}
+ReadingProgress.afterDOMLoaded = `
+document.addEventListener("nav", () => {
+  const fill = document.querySelector(".bf-progress-fill")
+  const pct = document.querySelector(".bf-progress-pct")
+  const article = document.querySelector(".bf-main article")
+  if (!fill || !pct || !article) return
+  const update = () => {
+    const r = article.getBoundingClientRect()
+    const total = r.height - window.innerHeight
+    const done = total <= 0 ? 1 : Math.min(1, Math.max(0, -r.top / total))
+    fill.style.width = (done * 100).toFixed(1) + "%"
+    pct.textContent = String(Math.round(done * 100)).padStart(2, "0") + "%"
+  }
+  update()
+  window.addEventListener("scroll", update, { passive: true })
+  window.addCleanup(() => window.removeEventListener("scroll", update))
+})
+`
+
+// ─── 정의 문장 자료 (요약 창이 읽는다) ───────────────────────────
+export const DefinitionData: QuartzComponent = ({ fileData, tree }: QuartzComponentProps) => {
+  if (!isConceptPage(fileData)) return null
+  const defs = extractDefinitions(tree as never)
+  const payload = { title: (fileData.frontmatter?.title as string) ?? "", field: field(fileData), ...defs }
+  return (
+    <script
+      type="application/json"
+      class="bf-defs"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(payload).replace(/</g, "\\u003c") }}
+    />
+  )
+}
+
+// ─── 요약 창 (6) ─────────────────────────────────────────────────
+export const DefinitionPopover: QuartzComponent = () => null
+DefinitionPopover.afterDOMLoaded = `
+(() => {
+  const cache = new Map()
+  const parser = new DOMParser()
+  let box = null
+  let active = null
+
+  function ensureBox() {
+    if (box) return box
+    box = document.createElement("div")
+    box.className = "bf-pop"
+    document.body.appendChild(box)
+    return box
+  }
+
+  async function load(url) {
+    const key = url.pathname
+    if (cache.has(key)) return cache.get(key)
+    const p = fetch(url.toString())
+      .then((r) => r.text())
+      .then((html) => {
+        const doc = parser.parseFromString(html, "text/html")
+        const el = doc.querySelector("script.bf-defs")
+        return el ? JSON.parse(el.textContent || "{}") : null
+      })
+      .catch(() => null)
+    cache.set(key, p)
+    return p
+  }
+
+  function place(link) {
+    const r = link.getBoundingClientRect()
+    const b = ensureBox()
+    const w = 320
+    let left = Math.min(window.innerWidth - w - 16, Math.max(16, r.left))
+    let top = r.bottom + 8
+    b.style.left = left + "px"
+    b.style.top = top + "px"
+    const bh = b.getBoundingClientRect().height
+    if (top + bh > window.innerHeight - 8) b.style.top = r.top - bh - 8 + "px"
+  }
+
+  async function enter(e) {
+    const link = e.currentTarget
+    if (link.classList.contains("broken")) return
+    active = link
+    const url = new URL(link.href)
+    const hash = decodeURIComponent(url.hash.slice(1))
+    url.hash = ""
+    const data = await load(url)
+    if (active !== link || !data) return
+    const sec = hash && data.sections ? data.sections[hash] : null
+    const name = sec ? sec.title : data.title
+    const def = sec ? sec.def : data.page
+    if (!def) return
+    const where = sec ? "「" + data.title + "」 의 절" : "개념 글"
+    const b = ensureBox()
+    b.innerHTML = ""
+    const k = document.createElement("div")
+    k.className = "bf-pop-k"
+    k.textContent = (data.field ? data.field + " · " : "") + where
+    const n = document.createElement("div")
+    n.className = "bf-pop-n"
+    n.textContent = name
+    const d = document.createElement("div")
+    d.className = "bf-pop-d"
+    // 정의 문장은 빌드 때 만든 HTML (글자는 이스케이프, 수식은 KaTeX)
+    d.innerHTML = def
+    const go = document.createElement("div")
+    go.className = "bf-pop-go"
+    go.textContent = "누르면 자세히 →"
+    b.append(k, n, d, go)
+    b.classList.add("on")
+    place(link)
+  }
+
+  function leave() {
+    active = null
+    if (box) box.classList.remove("on")
+  }
+
+  document.addEventListener("nav", () => {
+    leave()
+    const links = document.querySelectorAll(".bf-main article a.internal:not([role=anchor]):not([data-no-popover])")
+    links.forEach((link) => {
+      link.addEventListener("mouseenter", enter)
+      link.addEventListener("mouseleave", leave)
+      window.addCleanup(() => {
+        link.removeEventListener("mouseenter", enter)
+        link.removeEventListener("mouseleave", leave)
+      })
+    })
+  })
+})()
+`
+
+// ─── 첫 화면 글 목록 + 분야 필터 (4-2) ───────────────────────────
+export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
+  if (!isHome(fileData)) return null
+  const posts = allFiles
+    .filter((f) => isConceptPage(f))
+    .map((f) => ({ f, d: dates(f) }))
+    .sort((a, b) => (b.d.modified || "").localeCompare(a.d.modified || ""))
+  const fields = [...new Set(posts.map((p) => field(p.f)).filter(Boolean))].sort()
+  return (
+    <div class="bf-home-list">
+      <div class="bf-filters">
+        <button class="bf-filter cur" data-field="">
+          전체
+        </button>
+        {fields.map((name) => (
+          <button class="bf-filter" data-field={name}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <ul class="bf-rows">
+        {posts.map(({ f, d }) => (
+          <li class="bf-row" data-field={field(f)}>
+            <a href={resolveRelative(fileData.slug!, f.slug!)}>
+              <span class="bf-row-icon" aria-hidden="true"></span>
+              <span class="bf-row-date">{d.modified}</span>
+              <span class="bf-row-title">{f.frontmatter?.title as string}</span>
+              <span class="bf-row-time">{readMinutes(f)}분</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+HomeList.afterDOMLoaded = `
+document.addEventListener("nav", () => {
+  const buttons = document.querySelectorAll(".bf-filter")
+  const rows = document.querySelectorAll(".bf-row")
+  buttons.forEach((btn) => {
+    const handler = () => {
+      const f = btn.getAttribute("data-field")
+      buttons.forEach((b) => b.classList.toggle("cur", b === btn))
+      rows.forEach((r) => {
+        r.hidden = !!f && r.getAttribute("data-field") !== f
+      })
+    }
+    btn.addEventListener("click", handler)
+    window.addCleanup(() => btn.removeEventListener("click", handler))
+  })
+})
+`
