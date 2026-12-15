@@ -47,6 +47,14 @@ function readMinutes(fd: FileData): number {
   return Math.max(1, Math.round(text.replace(/\s+/g, "").length / 500))
 }
 
+// 글 첫머리의 정의 문장 (첫 문장) 을 글자 그대로. 길이에 맞춰 최신 글 칸이 늘고 준다 (2026-12-15).
+function leadSentence(fd: FileData): string {
+  const text = String((fd as Record<string, unknown>).text ?? "").replace(/\s+/g, " ").trim()
+  if (!text) return ""
+  const first = text.split(/\.\s/)[0]
+  return first.endsWith(".") ? first : first + "."
+}
+
 function sub(fd: FileData): string {
   const v = ((fd.frontmatter ?? {}) as Record<string, unknown>)["부제"]
   return typeof v === "string" ? v : ""
@@ -339,7 +347,7 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
             </span>
             <span class="bf-feat-title">{featured.f.frontmatter?.title as string}</span>
             {sub(featured.f) && <span class="bf-feat-sub">{sub(featured.f)}</span>}
-            {featured.f.description && <span class="bf-feat-desc">{featured.f.description}</span>}
+            {leadSentence(featured.f) && <span class="bf-feat-desc">{leadSentence(featured.f)}</span>}
           </span>
           <span class="bf-feat-time">{readMinutes(featured.f)}분</span>
         </a>

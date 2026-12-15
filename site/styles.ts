@@ -114,7 +114,7 @@ export const frameCss = `
 .bf-tag.on { background: var(--dark); color: var(--light); border-color: var(--dark); }
 .bf-feat-title { font-family: var(--headerFont); font-size: 32px; font-weight: 700; line-height: 1.2; }
 .bf-feat-sub { color: var(--gray); font-size: 15px; }
-.bf-feat-desc { color: var(--darkgray); font-size: 15px; line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bf-feat-desc { color: var(--darkgray); font-size: 15px; line-height: 1.65; }
 .bf-feat-time { font-family: var(--codeFont); font-size: 13px; color: var(--gray); }
 .bf-featured[hidden] { display: none; }
 @media (max-width: 700px) { .bf-featured { grid-template-columns: 72px 1fr; } .bf-feat-icon { width: 72px; height: 72px; } .bf-feat-time { display: none; } .bf-feat-title { font-size: 24px; } }
