@@ -26,7 +26,8 @@ export default (() => {
     const url = new URL(`https://${cfg.baseUrl ?? "example.com"}`)
     const path = url.pathname as FullSlug
     const baseDir = fileData.slug === "404" ? path : pathToRoot(fileData.slug!)
-    const iconPath = joinSegments(baseDir, "static/icon.png")
+    // 개념 블로그: 대괄호 얼굴 아이콘으로 바꾼 뒤 브라우저에 남은 옛 아이콘을 쓰지 않도록 주소에 판 번호를 붙인다 (2026-12-15)
+    const iconPath = joinSegments(baseDir, "static/icon.png") + "?v=2"
 
     // The page's public URL, as the sitemap lists it: `folder/` for `folder/index`,
     // no `index` for the home page, encoded.

@@ -8,6 +8,8 @@ export const BlogFrame: PageFrame = {
   css: frameCss,
   render({ componentData, header, beforeBody, pageBody: Content, afterBody, left, right, footer }: PageFrameProps) {
     const home = componentData.fileData.slug === "index"
+    // 소개 페이지에는 연결 그래프 칸을 보이지 않는다 (2026-12-15 진우님). [G] 창은 쓰도록 부품은 숨겨 둔다.
+    const about = componentData.fileData.slug === "about"
     const render = (cs: PageFrameProps["header"]) => cs.map((C) => <C {...componentData} />)
     return (
       <>
@@ -30,7 +32,11 @@ export const BlogFrame: PageFrame = {
                 <Content {...componentData} />
                 {render(afterBody)}
               </main>
-              <aside class="right sidebar bf-right">{render(right)}</aside>
+              {about ? (
+                <aside class="bf-home-hidden">{render(right)}</aside>
+              ) : (
+                <aside class="right sidebar bf-right">{render(right)}</aside>
+              )}
             </div>
           </>
         )}
