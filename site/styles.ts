@@ -136,8 +136,8 @@ export const frameCss = `
 .bf-row-date, .bf-row-time { font-family: var(--codeFont); font-size: 13px; color: var(--gray); }
 .bf-row-title { font-size: 16px; }
 /* 목록 줄 강조: 마우스를 올린 줄만 밝게 */
-.bf-rows:hover .bf-row a { opacity: .4; }
-.bf-rows:hover .bf-row a:hover { opacity: 1; }
+.bf-featured { transition: opacity .15s; }
+.bf-posts:has(a:hover) .bf-featured:not(:hover), .bf-posts:has(a:hover) .bf-row a:not(:hover) { opacity: .4; }
 
 /* ── 흐린 링크: 아직 글이 없는 개념 ── */
 .bf-main article a.internal.broken {

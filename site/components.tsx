@@ -331,6 +331,7 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
           </button>
         ))}
       </div>
+      <div class="bf-posts">
       {featured && (
         <a class="bf-featured" data-fields={JSON.stringify(fields(featured.f))} href={resolveRelative(fileData.slug!, featured.f.slug!)}>
           {icon(featured.f, "bf-feat-icon")}
@@ -358,6 +359,7 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
           </li>
         ))}
       </ul>
+      </div>
     </div>
   )
 }
