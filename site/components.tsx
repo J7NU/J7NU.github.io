@@ -240,7 +240,8 @@ DefinitionPopover.afterDOMLoaded = `
   let active = null
 
   function ensureBox() {
-    if (box) return box
+    // SPA 로 글을 옮기면 body 가 새로 맞춰지며 상자가 떨어져 나갈 수 있다. 붙어 있을 때만 다시 쓴다 (2026-12-15 코드 리뷰)
+    if (box && box.isConnected) return box
     box = document.createElement("div")
     box.className = "bf-pop"
     document.body.appendChild(box)
@@ -332,7 +333,7 @@ DefinitionPopover.afterDOMLoaded = `
 export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
   if (!isHome(fileData)) return null
   const posts = allFiles
-    .filter((f) => isConceptPage(f))
+    .filter((f) => isConceptPage(f) && (f as Record<string, unknown>).unlisted !== true)
     .map((f) => ({ f, d: dates(f) }))
     .sort((a, b) => (b.d.modified || "").localeCompare(a.d.modified || ""))
   const allFields = [...new Set(posts.flatMap((p) => fields(p.f)))].sort()

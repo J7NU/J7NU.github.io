@@ -45,6 +45,9 @@ jobs:
         run: npx quartz plugin install
       - name: Build Quartz
         run: npx quartz build
+        env:
+          # 글 머리 created 의 시각과 목록 날짜를 한국 시간으로 읽는다 (2026-12-15 코드 리뷰)
+          TZ: Asia/Seoul
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
