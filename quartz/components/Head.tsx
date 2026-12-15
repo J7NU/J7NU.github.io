@@ -111,6 +111,9 @@ export default (() => {
         )}
 
         <link rel="icon" href={iconPath} />
+        {/* 개념 블로그: 제목 · 꼬리표 글꼴을 CSS 를 읽기 전부터 받기 시작해 글꼴이 바뀌며 흔들리는 시간을 줄인다 (2026-12-15) */}
+        <link rel="preload" href={joinSegments(baseDir, "static/fonts/Paperlogy-7Bold.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={joinSegments(baseDir, "static/fonts/D2Coding-latin.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
         <meta name="description" content={description} />
         <meta name="generator" content="Quartz" />
 
