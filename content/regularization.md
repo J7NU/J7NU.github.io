@@ -3,6 +3,7 @@ title: 정규화 방법
 aliases: [정규화 방법, 정규화, Regularization]
 분야: 머신러닝
 부제: Regularization
+created: 2026-12-15T13:10:00+09:00
 ---
 
 정규화(Regularization)는 모델이 학습 데이터에 지나치게 맞춰지는 것(과적합)을 막는 방법을 묶어 부르는 말이다. 이름이 비슷한 층 정규화(Layer Normalization)와는 다른 개념이다.

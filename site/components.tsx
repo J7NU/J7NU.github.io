@@ -47,8 +47,11 @@ function stamp(d: unknown): number {
   const t = (d instanceof Date ? d : new Date(String(d))).getTime()
   return isNaN(t) ? 0 : t
 }
+// 최신 글 고르기용. 글 머리의 created 를 먼저 쓴다. 없으면 git 의 마지막 고친 시각을 쓴다.
+// (파일 시스템의 만든 시각은 GitHub Actions 에서 체크아웃 시각이라 믿지 않는다. 2026-12-15 코드 리뷰)
 function createdAt(fd: FileData): number {
-  return stamp((((fd as Record<string, unknown>).dates ?? {}) as Record<string, unknown>).created)
+  const ds = ((fd as Record<string, unknown>).dates ?? {}) as Record<string, unknown>
+  return fd.frontmatter?.created ? stamp(ds.created) : stamp(ds.modified)
 }
 
 // 한국어 글 기준 대략 1분에 500자
@@ -57,12 +60,11 @@ function readMinutes(fd: FileData): number {
   return Math.max(1, Math.round(text.replace(/\s+/g, "").length / 500))
 }
 
-// 글 첫머리의 정의 문장 (첫 문장) 을 글자 그대로. 길이에 맞춰 최신 글 칸이 늘고 준다 (2026-12-15).
-function leadSentence(fd: FileData): string {
-  const text = String((fd as Record<string, unknown>).text ?? "").replace(/\s+/g, " ").trim()
-  if (!text) return ""
-  const first = text.split(/\.\s/)[0]
-  return first.endsWith(".") ? first : first + "."
+// 글 첫머리의 정의 문장 HTML (수식 포함). quartz.ts 의 BlogDefinitions 가 빌드 때 넣어 둔다.
+// 길이에 맞춰 최신 글 칸이 늘고 준다 (2026-12-15).
+function leadHtml(fd: FileData): string {
+  const defs = (fd as Record<string, unknown>).bfDefs as { page?: string } | undefined
+  return defs?.page ?? ""
 }
 
 function sub(fd: FileData): string {
@@ -98,13 +100,16 @@ export const SiteNav: QuartzComponent = ({ fileData, cfg }: QuartzComponentProps
 }
 SiteNav.afterDOMLoaded = `
 // 키보드 단축키: H · G · A · S 를 누르면 메뉴의 그 항목을 누른 것과 같다 (2026-12-15).
-// 글자를 치는 중 (검색 칸 등) 이거나 Ctrl · Cmd · Alt 와 함께 누르면 쓰지 않는다.
+// 글자를 치는 중 (검색 칸 등 · 한글 조합 중) 이거나 Ctrl · Cmd · Alt 와 함께 누르면 쓰지 않는다.
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
   const t = e.target
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
-  const key = (e.key || "").toLowerCase()
-  if (!["h", "g", "a", "s"].includes(key)) return
+  // 한글 입력 상태에서도 되도록 글자 (e.key, 예: ㅗ) 가 아닌 키 자리 (e.code) 로 본다
+  if (e.isComposing) return
+  const m = /^Key([HGAS])$/.exec(e.code || "")
+  if (!m) return
+  const key = m[1].toLowerCase()
   const el = document.querySelector('.bf-nav-links [data-bf-key="' + key + '"]')
   if (!el) return
   e.preventDefault()
@@ -214,7 +219,7 @@ document.addEventListener("nav", () => {
 // ─── 정의 문장 자료 (요약 창이 읽는다) ───────────────────────────
 export const DefinitionData: QuartzComponent = ({ fileData, tree }: QuartzComponentProps) => {
   if (!isConceptPage(fileData)) return null
-  const defs = extractDefinitions(tree as never)
+  const defs = ((fileData as Record<string, unknown>).bfDefs as ReturnType<typeof extractDefinitions>) ?? extractDefinitions(tree as never)
   const payload = { title: (fileData.frontmatter?.title as string) ?? "", field: field(fileData), ...defs }
   return (
     <script
@@ -357,8 +362,7 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
             </span>
             <span class="bf-feat-title">{featured.f.frontmatter?.title as string}</span>
             {sub(featured.f) && <span class="bf-feat-sub">{sub(featured.f)}</span>}
-            {leadSentence(featured.f) && <span class="bf-feat-desc">{leadSentence(featured.f)}</span>}
-            {/* 수식이 든 정의 문장은 글자만으로는 깨지므로, 화면에서 그 글의 정의 문장 HTML 로 바꿔 끼운다 */}
+            {leadHtml(featured.f) && <span class="bf-feat-desc" dangerouslySetInnerHTML={{ __html: leadHtml(featured.f) }} />}
           </span>
           <span class="bf-feat-time">{readMinutes(featured.f)}분</span>
         </a>
@@ -380,18 +384,6 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
 }
 HomeList.afterDOMLoaded = `
 document.addEventListener("nav", () => {
-  // 최신 글 요약: 글에 저장된 정의 문장 HTML (수식 포함) 로 바꿔 끼운다
-  const feat = document.querySelector(".bf-featured")
-  const desc = feat && feat.querySelector(".bf-feat-desc")
-  if (feat && desc) {
-    fetch(feat.href).then((r) => r.text()).then((html) => {
-      const doc = new DOMParser().parseFromString(html, "text/html")
-      const el = doc.querySelector("script.bf-defs")
-      if (!el) return
-      const data = JSON.parse(el.textContent || "{}")
-      if (data.page) desc.innerHTML = data.page
-    }).catch(() => {})
-  }
 
   const buttons = document.querySelectorAll(".bf-filter")
   const rows = document.querySelectorAll(".bf-row, .bf-featured")

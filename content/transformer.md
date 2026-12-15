@@ -3,6 +3,7 @@ title: 트랜스포머
 aliases: [트랜스포머, Transformer]
 분야: 딥러닝
 부제: 순환 없이 어텐션만으로 문장을 읽는 구조
+created: 2026-12-15T13:00:00+09:00
 ---
 
 트랜스포머(Transformer)는 순환 없이 [[어텐션]]만으로 문장 전체를 한 번에 보는 신경망 구조다. 2017년 논문 「Attention Is All You Need」 에서 처음 나왔다.
