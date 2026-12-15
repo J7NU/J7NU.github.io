@@ -22,6 +22,12 @@ config.plugins.transformers.push({
   htmlPlugins: () => [
     () => (tree: unknown, file: { data: Record<string, unknown> }) => {
       file.data.bfDefs = extractDefinitions(tree as never)
+      // 글은 분야 폴더에 두고 주소는 `permalink:` 로 평평하게 둔다 (2026-12-15). 빠뜨리면 주소에 폴더 이름이
+      // 붙어 한 번 공개되면 바꾸기 어렵다. 그래서 빌드를 멈추고 알린다. 홈 (index) 만 예외.
+      const pfm = (file.data.frontmatter ?? {}) as Record<string, unknown>
+      if (file.data.slug !== "index" && !String(pfm.permalink ?? "").trim()) {
+        throw new Error(`글 머리에 permalink 가 없습니다: ${String(file.data.relativePath ?? file.data.slug)} (영어 파일 이름을 적어 주세요)`)
+      }
       // 전체 그래프의 분야 점 (2026-12-15 진우님 (나)): 글 머리 `분야:` 를 태그로도 넣는다. 태그를 따로 적지 않는다.
       const fm = (file.data.frontmatter ?? {}) as Record<string, unknown>
       const v = fm["분야"]

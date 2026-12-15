@@ -1,7 +1,7 @@
 ---
 title: 정규화 방법
 permalink: regularization
-aliases: [정규화 방법, 정규화, Regularization]
+aliases: [정규화 방법, Regularization]
 분야: 머신러닝
 부제: Regularization
 created: 2026-12-15T13:10:00+09:00

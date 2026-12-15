@@ -1,7 +1,8 @@
 // 선수 지도 (docs/spec.md 4-3, 2026-12-15 진우님: 글 옆 = (라) 선수 관계 지도).
-// 글 머리의 `선수:` 로 "먼저 알아야 할 글 → 이 글" 화살표를 긋는다. 글 옆 칸에는 블로그 전체 지도를 두고,
-// 지금 글 · 먼저 볼 글 (거슬러 올라가는 사슬) · 다음에 볼 글 (이어지는 사슬) 만 밝힌다. 나머지는 흐리게.
-// 빌드 때 한 번 자리를 정해 SVG 로 낸다: 위 = 먼저, 아래 = 다음 (층 배치).
+// 글 머리의 `선수:` 로 "먼저 알아야 할 글 → 이 글" 화살표를 긋는다. 글 옆 칸에는 지금 글과
+// 가까이 이어진 글만 그린다: 먼저 볼 글 (위로 두 단계) · 다음에 볼 글 (아래로 한 단계).
+// 글이 많아져도 읽히는 크기로 남게 하려는 것이다 (2026-12-15 진우님, 블로그 전체를 그리던 판을 바꿈).
+// 빌드 때 자리를 정해 SVG 로 낸다: 위 = 먼저, 아래 = 다음 (층 배치), 한 줄에 세 편까지.
 import type { QuartzComponent, QuartzComponentProps } from "../quartz/components/types"
 import { resolveRelative } from "@quartz-community/utils"
 
@@ -33,8 +34,6 @@ export function prereqNames(fd: FileData): string[] {
     .filter(Boolean)
 }
 
-type Node = { slug: string; title: string; x: number; y: number }
-type Map = { nodes: Node[]; edges: [string, string][]; width: number; height: number }
 
 // 이름은 점 오른쪽에 쓴다 (위에 쓰면 위에서 내려오는 화살표와 겹친다)
 const COL = 130
@@ -42,8 +41,13 @@ const ROW = 56
 const PAD_L = 24
 const LABEL_W = 104
 const PAD_TOP = 22
+const DEPTH_UP = 2 // 먼저 볼 글은 두 단계까지
+const DEPTH_DOWN = 1 // 다음에 볼 글은 한 단계까지 (기초 글은 이어지는 글이 많아서 두 단계면 엉킨다)
+const PER_ROW = 3 // 한 줄에 몇 편까지
 
-function buildMap(allFiles: FileData[]): Map {
+type Graph = { edges: [string, string][]; title: (s: string) => string }
+
+function buildGraph(allFiles: FileData[]): Graph {
   const posts = allFiles.filter(isPost)
   const bySlug = new Map(posts.map((f) => [String(f.slug), f]))
   const lookup = new Map<string, string>()
@@ -61,83 +65,71 @@ function buildMap(allFiles: FileData[]): Map {
       if (from && from !== to && !edges.some(([a, b]) => a === from && b === to)) edges.push([from, to])
     }
   }
-  // 층: 가장 긴 "먼저" 사슬의 길이. 고리가 있어도 멈추도록 방문 중인 글은 건너뛴다.
-  const parents = new Map<string, string[]>()
-  edges.forEach(([a, b]) => parents.set(b, [...(parents.get(b) ?? []), a]))
-  const rank = new Map<string, number>()
-  const visiting = new Set<string>()
-  const rankOf = (s: string): number => {
-    if (rank.has(s)) return rank.get(s)!
-    if (visiting.has(s)) return 0
-    visiting.add(s)
-    const r = Math.max(-1, ...(parents.get(s) ?? []).map(rankOf)) + 1
-    visiting.delete(s)
-    rank.set(s, r)
-    return r
-  }
-  const linked = new Set(edges.flat())
-  const title = (s: string) => String(bySlug.get(s)?.frontmatter?.title || s)
-  const rows: string[][] = []
-  for (const s of [...linked].sort((a, b) => title(a).localeCompare(title(b), "ko"))) {
-    const r = rankOf(s)
-    ;(rows[r] ??= []).push(s)
-  }
-  // 선수 관계가 없는 글은 맨 아래 줄들에 세 편씩
-  const alone = posts.map((f) => String(f.slug)).filter((s) => !linked.has(s))
-  alone.sort((a, b) => title(a).localeCompare(title(b), "ko"))
-  const loneRows: string[][] = []
-  for (let i = 0; i < alone.length; i += 3) loneRows.push(alone.slice(i, i + 3))
-
-  // 줄 안 순서: 부모 자리의 평균에 가깝게 (한 번)
-  const xIndex = new Map<string, number>()
-  rows.forEach((row, r) => {
-    if (r > 0) {
-      const score = (s: string) => {
-        const ps = (parents.get(s) ?? []).map((p) => xIndex.get(p) ?? 0)
-        return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 0
-      }
-      row.sort((a, b) => score(a) - score(b))
-    }
-    row.forEach((s, i) => xIndex.set(s, i - (row.length - 1) / 2))
-  })
-  const allRows = [...rows.filter(Boolean), ...loneRows]
-  const widest = Math.max(1, ...allRows.map((r) => r.length))
-  const width = PAD_L + (widest - 1) * COL + LABEL_W
-  const nodes: Node[] = []
-  allRows.forEach((row, r) =>
-    row.forEach((s, i) => {
-      const x = PAD_L + ((widest - 1) / 2 + i - (row.length - 1) / 2) * COL
-      nodes.push({ slug: s, title: title(s), x, y: PAD_TOP + r * ROW })
-    }),
-  )
-  const height = PAD_TOP * 2 + (allRows.length - 1) * ROW
-  return { nodes, edges, width, height }
+  return { edges, title: (s: string) => String(bySlug.get(s)?.frontmatter?.title || s) }
 }
 
-// 같은 빌드 안에서는 지도가 같으므로 한 번만 계산한다
-let cache: { key: FileData[]; map: Map } | null = null
+// 같은 빌드 안에서는 연결이 같으므로 한 번만 계산한다
+let cache: { key: FileData[]; graph: Graph } | null = null
+
+// 지금 글에서 한쪽 방향으로 depth 단계 안에 닿는 글과 그 거리 (가장 짧은 거리)
+function reach(cur: string, edges: [string, string][], dir: "up" | "down", depth: number): Map<string, number> {
+  const dist = new Map<string, number>()
+  let front = [cur]
+  for (let d = 1; d <= depth && front.length; d++) {
+    const next: string[] = []
+    for (const s of front)
+      for (const [a, b] of edges) {
+        const n = dir === "up" ? (b === s ? a : null) : a === s ? b : null
+        if (n && n !== cur && !dist.has(n)) {
+          dist.set(n, d)
+          next.push(n)
+        }
+      }
+    front = next
+  }
+  return dist
+}
 
 export const PrereqMap: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
   if (!isPost(fileData)) return null
-  if (!cache || cache.key !== allFiles) cache = { key: allFiles, map: buildMap(allFiles) }
-  const { nodes, edges, width, height } = cache.map
+  if (!cache || cache.key !== allFiles) cache = { key: allFiles, graph: buildGraph(allFiles) }
+  const { edges: allEdges, title } = cache.graph
   const cur = String(fileData.slug)
-  const up = new Set<string>()
-  const down = new Set<string>()
-  const walk = (s: string, dir: "up" | "down", seen: Set<string>) =>
-    edges.forEach(([a, b]) => {
-      const next = dir === "up" ? (b === s ? a : null) : a === s ? b : null
-      if (next && !seen.has(next) && next !== cur) {
-        seen.add(next)
-        walk(next, dir, seen)
-      }
-    })
-  walk(cur, "up", up)
-  walk(cur, "down", down)
-  const role = (s: string) => (s === cur ? "cur" : up.has(s) ? "pre" : down.has(s) ? "next" : "dim")
+  const up = reach(cur, allEdges, "up", DEPTH_UP)
+  const down = reach(cur, allEdges, "down", DEPTH_DOWN)
+  const level = new Map<string, number>([[cur, 0]])
+  up.forEach((d, s) => level.set(s, -d))
+  down.forEach((d, s) => level.set(s, d))
+  const edges = allEdges.filter(([a, b]) => level.has(a) && level.has(b))
+
+  // 층마다 이름순으로 놓고, 이웃한 층의 자리 평균에 가깝게 한 번 고른 뒤, 세 편씩 줄을 나눈다
+  const xIndex = new Map<string, number>()
+  const rows: string[][] = []
+  const levels = [...new Set(level.values())].sort((a, b) => a - b)
+  for (const lv of levels) {
+    const items = [...level.keys()].filter((s) => level.get(s) === lv).sort((a, b) => title(a).localeCompare(title(b), "ko"))
+    const score = (s: string) => {
+      const ns = edges.filter(([a, b]) => a === s || b === s).map(([a, b]) => (a === s ? b : a)).filter((n) => xIndex.has(n))
+      return ns.length ? ns.reduce((t, n) => t + xIndex.get(n)!, 0) / ns.length : 0
+    }
+    items.sort((a, b) => score(a) - score(b))
+    for (let i = 0; i < items.length; i += PER_ROW) {
+      const row = items.slice(i, i + PER_ROW)
+      row.forEach((s, j) => xIndex.set(s, j - (row.length - 1) / 2))
+      rows.push(row)
+    }
+  }
+  const widest = Math.max(1, ...rows.map((r) => r.length))
+  const width = PAD_L + (widest - 1) * COL + LABEL_W
+  const height = PAD_TOP * 2 + (rows.length - 1) * ROW
+  const at = new Map<string, { x: number; y: number }>()
+  rows.forEach((row, r) =>
+    row.forEach((s, i) => at.set(s, { x: PAD_L + ((widest - 1) / 2 + i - (row.length - 1) / 2) * COL, y: PAD_TOP + r * ROW })),
+  )
+
+  const role = (s: string) => (s === cur ? "cur" : up.has(s) ? "pre" : "next")
   const edgeRole = ([a, b]: [string, string]) =>
     (up.has(a) || a === cur) && (up.has(b) || b === cur) ? "pre" : (a === cur || down.has(a)) && down.has(b) ? "next" : "dim"
-  const at = new Map(nodes.map((n) => [n.slug, n]))
   const radius = (s: string) => (s === cur ? 8 : 5)
   const line = ([a, b]: [string, string]) => {
     const p = at.get(a)!
@@ -163,12 +155,12 @@ export const PrereqMap: QuartzComponent = ({ fileData, allFiles }: QuartzCompone
           const r = edgeRole(e)
           return <line {...line(e)} class={`bf-map-edge ${r}`} marker-end={`url(#bf-arrow-${r})`} />
         })}
-        {nodes.map((n) => (
-          <a href={resolveRelative(fileData.slug!, n.slug as never)} class={`bf-map-node ${role(n.slug)}`}>
-            <title>{n.title}</title>
-            <circle cx={n.x} cy={n.y} r={radius(n.slug)} />
-            <text x={n.x + radius(n.slug) + 6} y={n.y + 4}>
-              {n.title}
+        {[...at.entries()].map(([s, p]) => (
+          <a href={resolveRelative(fileData.slug!, s as never)} class={`bf-map-node ${role(s)}`}>
+            <title>{title(s)}</title>
+            <circle cx={p.x} cy={p.y} r={radius(s)} />
+            <text x={p.x + radius(s) + 6} y={p.y + 4}>
+              {title(s)}
             </text>
           </a>
         ))}
