@@ -111,6 +111,15 @@ export default (() => {
         )}
 
         <link rel="icon" href={iconPath} />
+        {/* 개념 블로그: 글꼴이 다 올 때까지 페이지를 숨겼다가 한 번에 보인다 (2026-12-15 진우님: 글자 변화가 아예 없도록).
+            스크립트가 꺼져 있으면 숨기지 않는다. 글꼴이 늦어도 3초가 지나면 보인다. */}
+        <style dangerouslySetInnerHTML={{ __html: "html.bf-wait body{opacity:0}html.bf-show body{opacity:1;transition:opacity .15s ease-out}" }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var h=document.documentElement;h.classList.add('bf-wait');var done=false;function show(){if(done)return;done=true;h.classList.remove('bf-wait');h.classList.add('bf-show')}setTimeout(show,3000);function wait(){requestAnimationFrame(function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(show,show)})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wait);else wait()})()",
+          }}
+        />
         {/* 개념 블로그: 제목 · 꼬리표 글꼴을 CSS 를 읽기 전부터 받기 시작해 글꼴이 바뀌며 흔들리는 시간을 줄인다 (2026-12-15) */}
         <link rel="preload" href={joinSegments(baseDir, "static/fonts/Paperlogy-7Bold.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href={joinSegments(baseDir, "static/fonts/D2Coding-latin.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
