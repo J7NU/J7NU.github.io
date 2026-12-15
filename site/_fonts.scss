@@ -2,8 +2,10 @@
 // 2026-12-15: 새로고침 때 글꼴이 늦게 와서 화면이 흔들리던 문제로, 글꼴을 블로그 주소에 직접 두고 (static/fonts),
 // Paperlogy 는 쓰는 굵기 (700) 하나만, D2Coding 은 영문 · 숫자 · 기호만 남긴 작은 파일 (각 9KB) 로 바꿨다.
 // D2Coding 에 없는 한글은 다음 글꼴 (시스템 글꼴) 로 바로 보인다.
+// 제목 글꼴 (Paperlogy) 만 font-display: block: 올 때까지 제목 자리를 잠깐 비워 두고 (미리 받기로 보통 0.1초 안팎), 모양이 바뀌는 장면을 없앤다.
+// 본문 · 꼬리표는 swap: 바로 읽히는 게 먼저다 (2026-12-15).
 
-@font-face{font-family:'Paperlogy';font-weight:700;font-style:normal;font-display:swap;src:url('/static/fonts/Paperlogy-7Bold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:700;font-style:normal;font-display:block;src:url('/static/fonts/Paperlogy-7Bold.woff2') format('woff2')}
 @font-face{font-family:'D2 coding';font-weight:400;font-style:normal;font-display:swap;src:url('/static/fonts/D2Coding-latin.woff2') format('woff2');unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2190-2193,U+2500,U+2502,U+2514,U+251C,U+2264-2265}
 @font-face{font-family:'D2 coding';font-weight:700;font-style:normal;font-display:swap;src:url('/static/fonts/D2CodingBold-latin.woff2') format('woff2');unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2190-2193,U+2500,U+2502,U+2514,U+251C,U+2264-2265}
 // Pretendard Variable (dynamic subset)
