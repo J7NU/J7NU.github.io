@@ -28,15 +28,21 @@ export const frameCss = `
 .bf-nav-links a { color: var(--gray); text-decoration: none; letter-spacing: .04em; background: none; }
 .bf-nav-links a:hover, .bf-nav-links a.cur { color: var(--dark); }
 .bf-nav-links .bf-key { color: var(--gray); opacity: .7; }
-.bf-nav-links .bf-brand { font-family: var(--headerFont); font-size: 20px; font-weight: 700; color: var(--dark); letter-spacing: 0; }
-.page[data-frame="blog"] .bf-nav .search { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.bf-nav-links .bf-brand { display: block; width: 44px; height: 44px; background: none; border: 0; text-decoration: none; }
+.bf-logo { display: block; width: 100%; height: 100%; fill: var(--secondary); }
+/* 검색 부품: 원래 검색 단추는 숨기고 [S] 메뉴가 대신 누른다. 검색 창 (search-container) 은 화면 전체에 뜬다. */
+.page[data-frame="blog"] .bf-nav .search { position: absolute; width: 0; height: 0; padding: 0; margin: 0; border: 0; overflow: visible; }
+.page[data-frame="blog"] .bf-nav .search .search-button { display: none; }
 .page[data-frame="blog"] .bf-nav .search .search-container { position: fixed; }
 .page[data-frame="blog"] .bf-nav .darkmode { margin: 0; }
 
 /* ── 개념 글 머리 ── */
 .bf-head { display: grid; grid-template-columns: var(--bf-cols); column-gap: var(--bf-gap); padding: 28px var(--bf-pad) 40px; border-bottom: 1px solid var(--lightgray); }
 .bf-post-head { grid-column: 2 / 3; }
-.bf-icon { width: 56px; height: 56px; background: var(--secondary); }
+.bf-pix { display: block; width: 100%; height: 100%; }
+.bf-pix-bg { fill: var(--secondary); }
+.bf-pix-fg { fill: var(--light); }
+.bf-icon { display: block; width: 64px; height: 64px; }
 .bf-title { font-family: var(--headerFont); font-size: 38px; font-weight: 700; color: var(--dark); margin: 22px 0 8px; line-height: 1.25; }
 .bf-sub { color: var(--darkgray); font-size: 17px; margin: 0 0 8px; }
 .bf-meta { display: flex; gap: 72px; margin: 26px 0 0; }
@@ -98,7 +104,19 @@ export const frameCss = `
 .bf-rows { list-style: none; padding: 0; margin: 0; }
 .bf-row { border-bottom: 1px solid var(--lightgray); margin: 0; }
 .bf-row a { display: grid; grid-template-columns: 36px 120px 1fr auto; align-items: center; gap: 12px; padding: 16px 0; color: var(--dark); text-decoration: none; background: none; transition: opacity .15s; }
-.bf-row-icon { width: 22px; height: 22px; border: 1px solid var(--gray); }
+.bf-row-icon { display: block; width: 26px; height: 26px; }
+/* 최신 글: 목록 위에 크게 */
+.bf-featured { display: grid; grid-template-columns: 120px 1fr auto; gap: 28px; align-items: start; padding: 24px 0; border-bottom: 1px solid var(--lightgray); color: var(--dark); text-decoration: none; background: none; }
+.bf-feat-icon { display: block; width: 120px; height: 120px; }
+.bf-feat-body { display: flex; flex-direction: column; gap: 10px; }
+.bf-feat-tags { display: flex; gap: 6px; }
+.bf-tag { font-family: var(--codeFont); font-size: 12px; padding: 2px 8px; border: 1px solid var(--lightgray); color: var(--gray); }
+.bf-tag.on { background: var(--dark); color: var(--light); border-color: var(--dark); }
+.bf-feat-title { font-family: var(--headerFont); font-size: 32px; font-weight: 700; line-height: 1.2; }
+.bf-feat-sub { color: var(--gray); font-size: 15px; }
+.bf-feat-time { font-family: var(--codeFont); font-size: 13px; color: var(--gray); }
+.bf-featured[hidden] { display: none; }
+@media (max-width: 700px) { .bf-featured { grid-template-columns: 72px 1fr; } .bf-feat-icon { width: 72px; height: 72px; } .bf-feat-time { display: none; } .bf-feat-title { font-size: 24px; } }
 .bf-row-date, .bf-row-time { font-family: var(--codeFont); font-size: 13px; color: var(--gray); }
 .bf-row-title { font-size: 16px; }
 /* 목록 줄 강조: 마우스를 올린 줄만 밝게 */

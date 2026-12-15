@@ -163,6 +163,10 @@ plugins:
     options:
       localGraph:
         depth: 1
+        scale: 1
+        opacityScale: 3
+        linkDistance: 70
+        fontSize: 1.1
         showTags: false
       globalGraph:
         showTags: false

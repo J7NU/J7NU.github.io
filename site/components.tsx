@@ -2,16 +2,28 @@
 import type { QuartzComponent, QuartzComponentProps } from "../quartz/components/types"
 import { pathToRoot, resolveRelative } from "@quartz-community/utils"
 import { extractDefinitions } from "./definitions"
+import { abbrFor, logoSvg, pixelIconSvg } from "./pixel"
 
 type FileData = QuartzComponentProps["fileData"]
 
 const isHome = (fd: FileData) => fd.slug === "index"
 const SYSTEM_PAGES = new Set(["index", "about", "404"])
 
-function field(fd: FileData): string {
+// 분야는 하나 또는 여럿 (`분야: [딥러닝, 자연어처리]`). 첫째가 대표 분야다 (2026-12-15 진우님 (나)).
+function fields(fd: FileData): string[] {
   const fm = (fd.frontmatter ?? {}) as Record<string, unknown>
   const v = fm["분야"]
-  return typeof v === "string" ? v : ""
+  const list = Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : []
+  return list.map((x) => String(x).trim()).filter(Boolean)
+}
+
+function field(fd: FileData): string {
+  return fields(fd)[0] ?? ""
+}
+
+function icon(fd: FileData, cls: string) {
+  const fm = (fd.frontmatter ?? {}) as Record<string, unknown>
+  return <span class={cls} dangerouslySetInnerHTML={{ __html: pixelIconSvg(abbrFor(field(fd), fm["약어"])) }} />
 }
 
 function fmtDate(d: unknown): string {
@@ -35,6 +47,11 @@ function readMinutes(fd: FileData): number {
   return Math.max(1, Math.round(text.replace(/\s+/g, "").length / 500))
 }
 
+function sub(fd: FileData): string {
+  const v = ((fd.frontmatter ?? {}) as Record<string, unknown>)["부제"]
+  return typeof v === "string" ? v : ""
+}
+
 function isConceptPage(fd: FileData): boolean {
   const slug = String(fd.slug ?? "")
   return !SYSTEM_PAGES.has(slug) && !slug.startsWith("tags/") && !slug.endsWith("/index")
@@ -45,9 +62,7 @@ export const SiteNav: QuartzComponent = ({ fileData, cfg }: QuartzComponentProps
   const root = pathToRoot(fileData.slug!)
   return (
     <nav class="bf-nav-links">
-      <a class="bf-brand" href={root}>
-        {cfg.pageTitle}
-      </a>
+      <a class="bf-brand" href={root} aria-label={cfg.pageTitle} dangerouslySetInnerHTML={{ __html: logoSvg() }} />
       <a href={root} class={isHome(fileData) ? "cur" : ""}>
         <span class="bf-key">[H]</span> 홈
       </a>
@@ -91,11 +106,11 @@ export const PostHeader: QuartzComponent = ({ fileData }: QuartzComponentProps) 
   const fm = (fileData.frontmatter ?? {}) as Record<string, unknown>
   const sub = typeof fm["부제"] === "string" ? (fm["부제"] as string) : ""
   const d = dates(fileData)
-  const f = field(fileData)
+  const f = fields(fileData).join(" · ")
   const concept = isConceptPage(fileData)
   return (
     <div class="bf-post-head">
-      {concept && <div class="bf-icon" aria-hidden="true"></div>}
+      {concept && icon(fileData, "bf-icon")}
       <h1 class="bf-title">{fm.title as string}</h1>
       {sub && <p class="bf-sub">{sub}</p>}
       {concept && (
@@ -134,6 +149,28 @@ export const ReadingProgress: QuartzComponent = ({ fileData }: QuartzComponentPr
   )
 }
 ReadingProgress.afterDOMLoaded = `
+// 연결 그래프를 한 단계 확대해서 점 이름이 보이게 한다 (2026-12-15 진우님).
+// 그래프 부품은 사용자가 확대해야 이름을 보여 주므로, 캔버스가 새로 그려질 때마다 휠 확대를 한 번 보낸다.
+// 바탕 바꾸기 (themechange) 때도 그래프가 다시 그려지므로 MutationObserver 로 새 캔버스를 기다린다.
+document.addEventListener("nav", () => {
+  const box = document.querySelector(".bf-right .graph-container")
+  if (!box) return
+  const zoomed = new WeakSet()
+  const zoomIn = () => {
+    const c = box.querySelector("canvas")
+    if (!c || zoomed.has(c)) return
+    zoomed.add(c)
+    // 그래프가 캔버스에 확대 동작을 붙인 뒤에 보내도록 조금 기다린다
+    setTimeout(() => {
+      const r = c.getBoundingClientRect()
+      c.dispatchEvent(new WheelEvent("wheel", { deltaY: -250, deltaMode: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true }))
+    }, 250)
+  }
+  const mo = new MutationObserver(zoomIn)
+  mo.observe(box, { childList: true, subtree: true })
+  zoomIn()
+  window.addCleanup(() => mo.disconnect())
+})
 document.addEventListener("nav", () => {
   const fill = document.querySelector(".bf-progress-fill")
   const pct = document.querySelector(".bf-progress-pct")
@@ -271,24 +308,42 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
     .filter((f) => isConceptPage(f))
     .map((f) => ({ f, d: dates(f) }))
     .sort((a, b) => (b.d.modified || "").localeCompare(a.d.modified || ""))
-  const fields = [...new Set(posts.map((p) => field(p.f)).filter(Boolean))].sort()
+  const allFields = [...new Set(posts.flatMap((p) => fields(p.f)))].sort()
+  // 가장 최근에 쓴 글을 위에 크게 (2026-12-15 진우님)
+  const byCreated = [...posts].sort((a, b) => (b.d.created || "").localeCompare(a.d.created || ""))
+  const featured = byCreated[0]
+  const rest = posts.filter((p) => p !== featured)
   return (
     <div class="bf-home-list">
       <div class="bf-filters">
         <button class="bf-filter cur" data-field="">
           전체
         </button>
-        {fields.map((name) => (
+        {allFields.map((name) => (
           <button class="bf-filter" data-field={name}>
             {name}
           </button>
         ))}
       </div>
+      {featured && (
+        <a class="bf-featured" data-fields={JSON.stringify(fields(featured.f))} href={resolveRelative(fileData.slug!, featured.f.slug!)}>
+          {icon(featured.f, "bf-feat-icon")}
+          <span class="bf-feat-body">
+            <span class="bf-feat-tags">
+              <span class="bf-tag on">최신</span>
+              {field(featured.f) && <span class="bf-tag">{field(featured.f)}</span>}
+            </span>
+            <span class="bf-feat-title">{featured.f.frontmatter?.title as string}</span>
+            {sub(featured.f) && <span class="bf-feat-sub">{sub(featured.f)}</span>}
+          </span>
+          <span class="bf-feat-time">{readMinutes(featured.f)}분</span>
+        </a>
+      )}
       <ul class="bf-rows">
-        {posts.map(({ f, d }) => (
-          <li class="bf-row" data-field={field(f)}>
+        {rest.map(({ f, d }) => (
+          <li class="bf-row" data-fields={JSON.stringify(fields(f))}>
             <a href={resolveRelative(fileData.slug!, f.slug!)}>
-              <span class="bf-row-icon" aria-hidden="true"></span>
+              {icon(f, "bf-row-icon")}
               <span class="bf-row-date">{d.modified}</span>
               <span class="bf-row-title">{f.frontmatter?.title as string}</span>
               <span class="bf-row-time">{readMinutes(f)}분</span>
@@ -302,13 +357,15 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
 HomeList.afterDOMLoaded = `
 document.addEventListener("nav", () => {
   const buttons = document.querySelectorAll(".bf-filter")
-  const rows = document.querySelectorAll(".bf-row")
+  const rows = document.querySelectorAll(".bf-row, .bf-featured")
   buttons.forEach((btn) => {
     const handler = () => {
       const f = btn.getAttribute("data-field")
       buttons.forEach((b) => b.classList.toggle("cur", b === btn))
       rows.forEach((r) => {
-        r.hidden = !!f && r.getAttribute("data-field") !== f
+        let list = []
+        try { list = JSON.parse(r.getAttribute("data-fields") || "[]") } catch (e) {}
+        r.hidden = !!f && !list.includes(f)
       })
     }
     btn.addEventListener("click", handler)

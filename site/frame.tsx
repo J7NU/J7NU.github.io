@@ -15,7 +15,6 @@ export const BlogFrame: PageFrame = {
         {home ? (
           <div class="bf-home">
             <section class="bf-home-intro">
-              <h1 class="bf-home-title">{componentData.cfg.pageTitle}</h1>
               <Content {...componentData} />
             </section>
             <main class="center bf-home-main">{render(afterBody)}</main>
