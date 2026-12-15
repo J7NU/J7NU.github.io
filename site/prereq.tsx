@@ -151,7 +151,7 @@ export const PrereqMap: QuartzComponent = ({ fileData, allFiles }: QuartzCompone
   return (
     <div class="bf-map">
       <div class="bf-map-label">MAP · 선수 관계</div>
-      <svg class="bf-map-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="선수 관계 지도">
+      <svg class="bf-map-svg" viewBox={`0 0 ${width} ${height}`} style={`max-width:${width}px`} role="img" aria-label="선수 관계 지도">
         <defs>
           {["pre", "next", "dim"].map((k) => (
             <marker id={`bf-arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
