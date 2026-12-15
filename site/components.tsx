@@ -41,6 +41,16 @@ function dates(fd: FileData): { created: string; modified: string } {
   return { created: fmtDate(ds.created), modified: fmtDate(ds.modified) }
 }
 
+// 같은 날 쓴 글끼리도 순서를 가르기 위한 시각 (밀리초)
+function stamp(d: unknown): number {
+  if (!d) return 0
+  const t = (d instanceof Date ? d : new Date(String(d))).getTime()
+  return isNaN(t) ? 0 : t
+}
+function createdAt(fd: FileData): number {
+  return stamp((((fd as Record<string, unknown>).dates ?? {}) as Record<string, unknown>).created)
+}
+
 // 한국어 글 기준 대략 1분에 500자
 function readMinutes(fd: FileData): number {
   const text = String((fd as Record<string, unknown>).text ?? "")
@@ -322,7 +332,7 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
     .sort((a, b) => (b.d.modified || "").localeCompare(a.d.modified || ""))
   const allFields = [...new Set(posts.flatMap((p) => fields(p.f)))].sort()
   // 가장 최근에 쓴 글을 위에 크게 (2026-12-15 진우님)
-  const byCreated = [...posts].sort((a, b) => (b.d.created || "").localeCompare(a.d.created || ""))
+  const byCreated = [...posts].sort((a, b) => createdAt(b.f) - createdAt(a.f))
   const featured = byCreated[0]
   const rest = posts.filter((p) => p !== featured)
   return (
@@ -348,6 +358,7 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
             <span class="bf-feat-title">{featured.f.frontmatter?.title as string}</span>
             {sub(featured.f) && <span class="bf-feat-sub">{sub(featured.f)}</span>}
             {leadSentence(featured.f) && <span class="bf-feat-desc">{leadSentence(featured.f)}</span>}
+            {/* 수식이 든 정의 문장은 글자만으로는 깨지므로, 화면에서 그 글의 정의 문장 HTML 로 바꿔 끼운다 */}
           </span>
           <span class="bf-feat-time">{readMinutes(featured.f)}분</span>
         </a>
@@ -369,6 +380,19 @@ export const HomeList: QuartzComponent = ({ fileData, allFiles }: QuartzComponen
 }
 HomeList.afterDOMLoaded = `
 document.addEventListener("nav", () => {
+  // 최신 글 요약: 글에 저장된 정의 문장 HTML (수식 포함) 로 바꿔 끼운다
+  const feat = document.querySelector(".bf-featured")
+  const desc = feat && feat.querySelector(".bf-feat-desc")
+  if (feat && desc) {
+    fetch(feat.href).then((r) => r.text()).then((html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html")
+      const el = doc.querySelector("script.bf-defs")
+      if (!el) return
+      const data = JSON.parse(el.textContent || "{}")
+      if (data.page) desc.innerHTML = data.page
+    }).catch(() => {})
+  }
+
   const buttons = document.querySelectorAll(".bf-filter")
   const rows = document.querySelectorAll(".bf-row, .bf-featured")
   buttons.forEach((btn) => {
